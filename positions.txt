@@ -1,1 +1,2 @@
 # ИМЕ мрежа АДРЕС цена_на_вход сума
+CBUCKS solana DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump 0.005456 100
