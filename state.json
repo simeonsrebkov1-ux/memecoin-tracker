@@ -2,11 +2,18 @@
  "seen": [
   "ACb7gZZvc73phDQfaLxUffHcdBymyiJsGCqioFQrpump",
   "DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump",
-  "BeE2fepAq5JrovCruxGXQd5aHfbPFtk1JKS4a1M9pump"
+  "BeE2fepAq5JrovCruxGXQd5aHfbPFtk1JKS4a1M9pump",
+  "FVzqGqRmr4UH1Fif6dewmwbJ1p4YUZCu8dcw4Efopump",
+  "Debu7uyAvPXCugLVR9p8UPfhnP3iMiEw63dJJfBNpump",
+  "4jfRNGVvZCCe98hWLPtizGxMAGrCDCVgLzdBHgM2pump"
  ],
  "alerts": {},
- "peak": {},
- "liq0": {},
+ "peak": {
+  "DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump": 0.005456
+ },
+ "liq0": {
+  "DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump": 254528.4
+ },
  "half": {},
  "init": true
 }
