@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memecoin следач</title>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--fg:#e8eef6;--mut:#93a2b7;--line:#25324a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding:14px 16px 40px}
+.w{max-width:640px;margin:0 auto}
+h1{font-size:22px;margin:0 0 2px}
+h2{font-size:15px;color:var(--mut);margin:22px 0 8px;letter-spacing:.04em}
+.sub{color:var(--mut);font-size:13px}
+.status{border-radius:12px;padding:10px 12px;margin:12px 0;font-size:14px;background:var(--card);border:1px solid var(--line)}
+.status.ok b{color:#4ade80}.status.old{border-color:#b45309}.status.old b{color:#fbbf24}
+.c{border-radius:14px;padding:14px;margin:10px 0;color:#fff}
+.a{font-size:22px;font-weight:800;line-height:1.15}
+.s{font-size:14px;opacity:.92;margin-top:2px}
+.c p{margin:8px 0;font-size:15px;white-space:pre-line}
+.meter{height:7px;background:rgba(255,255,255,.3);border-radius:9px;margin:8px 0;overflow:hidden}
+.meter i{display:block;height:100%;background:#fff}
+.red{font-size:13px;opacity:.92}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+a.b,button.b{background:#fff;color:#0f172a;text-decoration:none;font:700 14px system-ui;padding:9px 12px;border:0;border-radius:10px;cursor:pointer}
+.empty{color:var(--mut);font-size:14px}
+.note{color:var(--mut);font-size:13px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>Memecoin следач</h1>
+  <div class="sub" id="sub">зарежда се...</div>
+  <div class="status" id="status"></div>
+  <h2>МОИТЕ ПОЗИЦИИ</h2>
+  <div id="pos"></div>
+  <h2>НАМЕРЕНИ ТОКЕНИ</h2>
+  <div id="cards"></div>
+  <p class="note">Не е финансов съвет. Сигналите са по метрики и не показват дали токенът може да се продава. Преди покупка го провери в RugCheck. Страницата се опреснява сама на всяка минута, а данните се обновяват с всяко пускане на следача.</p>
+</div>
+<script>
+(function () {
+  var COL = {'КУПИ СЕГА':'#15803d','ИЗЧАКАЙ КОРЕКЦИЯ':'#b45309','НАБЛЮДАВАЙ':'#475569','ИЗБЯГВАЙ':'#b91c1c',
+    'ДЪРЖИ':'#1d4ed8','ПРОДАЙ 50%':'#c2410c','ПРОДАЙ ВСИЧКО':'#b91c1c','ПРОДАЙ ВСИЧКО ВЕДНАГА':'#991b1b'};
+  function $(i){return document.getElementById(i)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function money(v){return '$'+Math.round(v).toLocaleString('en-US')}
+  function pr(p){p=parseFloat(p);if(!isFinite(p))return '-';if(p>=1)return '$'+p.toFixed(4);return '$'+p.toFixed(Math.min(12,Math.max(6,Math.ceil(-Math.log10(p))+3)))}
+  function pct(v){v=Number(v)||0;return (v>=0?'+':'')+v.toFixed(1)+'%'}
+
+  var edit='#';
+  var m=location.hostname.match(/^(.+)\.github\.io$/), seg=location.pathname.split('/').filter(Boolean);
+  if(m&&seg[0]) edit='https://github.com/'+m[1]+'/'+seg[0]+'/edit/main/positions.txt';
+
+  function copy(text,btn){
+    function done(){var o=btn.textContent;btn.textContent='Копирано';setTimeout(function(){btn.textContent=o},1500)}
+    function fallback(){var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(t)}
+    try{navigator.clipboard.writeText(text).then(done,fallback)}catch(e){fallback()}
+  }
+
+  function render(d){
+    var age=Math.round((Date.now()/1000-d.updated)/60), old=age>45;
+    $('sub').textContent='Мрежа: '+d.chain+' · сканирани токени: '+d.scanned;
+    var st=$('status');
+    st.className='status '+(old?'old':'ok');
+    st.innerHTML=old
+      ?'<b>Данните са стари.</b> Последно обновяване преди '+age+' мин. Следачът може да не се пуска; провери Actions в GitHub.'
+      :'<b>Следачът работи.</b> Последно обновяване преди '+age+' мин.';
+
+    $('pos').innerHTML=d.positions.length?d.positions.map(function(p){
+      return '<div class="c" style="background:'+(COL[p.action]||'#334155')+'"><div class="a">'+esc(p.action)+'</div>'+
+        '<div class="s">'+esc(p.symbol)+' · '+pct(p.pnl*100)+' · '+money(p.usd)+' · вход '+pr(p.entry)+' · сега '+pr(p.price)+'</div>'+
+        '<p>'+esc(p.why)+'</p></div>';
+    }).join(''):'<div class="empty">Нямаш позиции. Когато купиш токен, добави ред в positions.txt.</div>';
+
+    $('cards').innerHTML=d.cards.length?d.cards.map(function(c,i){
+      var buy=c.action==='КУПИ СЕГА'?'<button class="b" data-i="'+i+'">Копирай ред за позиция</button><a class="b" target="_blank" rel="noopener" href="'+esc(edit)+'">Отвори positions.txt</a>':'';
+      return '<div class="c" style="background:'+(COL[c.action]||'#334155')+'"><div class="a">'+esc(c.action)+'</div>'+
+        '<div class="s">'+esc(c.symbol)+' · оценка '+c.score+'/100 · цена '+pr(c.price)+'</div>'+
+        '<div class="meter"><i style="width:'+c.score+'%"></i></div>'+
+        '<div class="s">Ликвидност '+money(c.liq)+' · обем 24ч '+money(c.vol)+' · 1ч '+pct(c.h1)+(c.age_h!=null?' · възраст '+c.age_h+' ч':'')+'</div>'+
+        '<p>'+esc(c.why)+'</p>'+
+        (c.reds.length?'<div class="red">Рискове: '+esc(c.reds.join('; '))+'</div>':'')+
+        '<div class="row">'+buy+
+        '<a class="b" target="_blank" rel="noopener" href="'+esc(c.url||'#')+'">Графика</a>'+
+        (d.chain==='solana'?'<a class="b" target="_blank" rel="noopener" href="https://rugcheck.xyz/tokens/'+encodeURIComponent(c.address)+'">RugCheck</a>':'')+
+        '</div></div>';
+    }).join(''):'<div class="empty">Още няма намерени токени.</div>';
+
+    Array.prototype.forEach.call(document.querySelectorAll('button[data-i]'),function(b){
+      b.onclick=function(){var c=d.cards[+b.getAttribute('data-i')];copy(c.symbol+' '+d.chain+' '+c.address+' '+c.price+' 100',b)};
+    });
+  }
+
+  function load(){
+    fetch('data.json?t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(render).catch(function(){
+      $('sub').textContent='';
+      $('status').className='status old';
+      $('status').innerHTML='<b>Още няма данни.</b> Пусни следача от GitHub (Actions → tracker → Run workflow) и обнови страницата.';
+    });
+  }
+  load(); setInterval(load,60000);
+})();
+</script>
+</body>
+</html>
