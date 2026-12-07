@@ -23,9 +23,13 @@
   "GviMXQYgpdkTZJix1WDUxyhx8z8BoTMGfwWMis27pump",
   "E25hS13Q4vNntgEpP8wDdZqBLPU6HbueqMnSTjbepump",
   "Cu7UgYXspvL3TCmD27A6rhYttvLjHWps5h732MF1pump",
-  "6XEE4YaxNArfMdh9KMqen9UgpwuMSCydY2mB5o31pump"
+  "6XEE4YaxNArfMdh9KMqen9UgpwuMSCydY2mB5o31pump",
+  "wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump",
+  "4nudep46jxo3zfFX17dtVGDSrw2PGGHuVioxXLbypump"
  ],
- "alerts": {},
+ "alerts": {
+  "DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump": "ПРОДАЙ ВСИЧКО"
+ },
  "peak": {
   "DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump": 0.005456
  },
